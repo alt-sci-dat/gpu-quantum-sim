@@ -9,8 +9,8 @@ description = "GPU-accelerated statevector benchmarks and H2 VQE with NVIDIA CUD
 readme = "README.md"
 license = "MIT"
 authors = [{ name = "Hemanth Palagani" }]
-# cudaq 0.17.0 wheels (cuda-quantum-cu12/cu13) require Python >= 3.11 (ADR-1).
-requires-python = ">=3.11"
+# Python >= 3.12: cudaq 0.17.0 needs >= 3.11 and numpy 2.5.x needs >= 3.12 (ADR-1).
+requires-python = ">=3.12"
 dependencies = [
     "cudaq==0.17.0",
     "numpy",
@@ -43,7 +43,7 @@ filterwarnings = [
 
 [tool.ruff]
 line-length = 100
-target-version = "py311"
+target-version = "py312"
 src = ["src", "tests"]
 
 [tool.ruff.lint]
@@ -55,7 +55,7 @@ ignore = ["S603", "S607"]
 "tests/**" = ["S101"]
 
 [tool.mypy]
-python_version = "3.11"
+python_version = "3.12"
 strict = true
 warn_unused_ignores = true
 mypy_path = "src"

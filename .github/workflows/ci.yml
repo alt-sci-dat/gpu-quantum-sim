@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python: ["3.11", "3.12"]
+        python: ["3.12", "3.13"]  # 3.13 is what Colab runs (ADR-11)
     steps:
       # Actions are pinned to full commit SHAs (immutable), with the release tag as a comment.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
