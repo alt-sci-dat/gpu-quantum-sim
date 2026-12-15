@@ -162,8 +162,9 @@ def build_values(facts: Facts) -> dict[str, str]:
             parts.append(
                 "In single precision, VQE "
                 + " and ".join(
-                    f"with {m} {'stays within' if b == 0 else f'misses at {b} of {t} points'}"
-                    " chemical accuracy"
+                    f"with {m} stays within chemical accuracy at every point"
+                    if b == 0
+                    else f"with {m} misses it at {b} of {t} points"
                     for m, (b, t) in fp32.items()
                 )
                 + "."

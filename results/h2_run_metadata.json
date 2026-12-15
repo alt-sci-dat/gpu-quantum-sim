@@ -1,0 +1,65 @@
+{
+  "timestamp_utc": "2026-12-15T17:41:36+00:00",
+  "git_sha": "9cb73e440d95-dirty",
+  "argv": [
+    "/content/gpu-quantum-sim/src/gpu_quantum_sim/h2_vqe.py",
+    "--out",
+    "results"
+  ],
+  "packages": {
+    "cudaq": "0.17.0",
+    "cuda-quantum-cu13": "0.17.0",
+    "custatevec-cu13": "1.15.1",
+    "numpy": "2.4.6",
+    "scipy": "1.18.1",
+    "pyscf": "2.15.1",
+    "openfermion": "1.8.1",
+    "openfermionpyscf": "0.5",
+    "matplotlib": "3.11.2"
+  },
+  "hardware": {
+    "has_gpu": true,
+    "gpus": [
+      {
+        "name": "Tesla T4",
+        "driver": "580.82.07",
+        "vram_total_gb": 15.0,
+        "vram_free_gb": 14.561
+      }
+    ],
+    "cpu_model": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+    "cpu_count_logical": 2,
+    "ram_total_gb": 12.671,
+    "ram_free_gb": 10.802,
+    "python": "3.13.18",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39"
+  },
+  "experiment": "h2_vqe",
+  "target": "qpp-cpu",
+  "precision": "fp64",
+  "dissociation_limit_Ha": -0.9331636991145507,
+  "equilibrium": {
+    "R_grid_A": 0.75,
+    "E_grid_Ha": -1.1371170667871973,
+    "R_fit_A": 0.7369,
+    "E_vqe_at_fit_Ha": -1.1373025386487996,
+    "E_fci_at_fit_Ha": -1.1373025394442473
+  },
+  "convergence": {
+    "R_A": 0.735,
+    "n_evals": 42,
+    "abs_error_mHa": 2.2597634874443884e-07
+  },
+  "args": {
+    "start": "0.3",
+    "stop": "2.5",
+    "step": "0.05",
+    "method": "COBYLA",
+    "backend": "cudaq",
+    "target": "qpp-cpu",
+    "out": "results",
+    "quick": "False",
+    "no_plots": "False",
+    "precision_study_allow_fp32": "False"
+  }
+}

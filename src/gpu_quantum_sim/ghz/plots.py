@@ -22,7 +22,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.axes import Axes
-from matplotlib.ticker import FuncFormatter, LogLocator
+from matplotlib.ticker import FuncFormatter, LogLocator, MaxNLocator
 
 from gpu_quantum_sim.common.io import read_csv
 from gpu_quantum_sim.ghz.harness import STATUS_OK, speedups
@@ -185,16 +185,22 @@ def plot_speedup(csv_path: str | os.PathLike[str], out_png: str | os.PathLike[st
             arrowprops={"arrowstyle": "-", "color": "#1f4e9c", "lw": 0.8, "shrinkB": 5},
         )
     if drawn:
-        ax.set_yscale("log")
-        ax.yaxis.set_major_locator(LogLocator(base=10, subs=(1.0, 2.0, 5.0)))
-        ax.yaxis.set_minor_formatter(FuncFormatter(lambda v, _: ""))
+        all_pts = [p for t in ("nvidia-fp64", "nvidia-fp32") for p in speedups(rows, t)]
+        lo, hi = min(p.speedup for p in all_pts), max(p.speedup for p in all_pts)
+        if hi / lo > 10:  # spans more than a decade: log scale reads better
+            ax.set_yscale("log")
+            ax.yaxis.set_major_locator(LogLocator(base=10, subs=(1.0, 2.0, 5.0)))
+            ax.yaxis.set_minor_formatter(FuncFormatter(lambda v, _: ""))
+            ax.margins(y=0.1)
+        else:  # under a decade: linear from zero, so every value sits near a labelled tick
+            ax.set_ylim(0, hi * 1.12)
         ax.yaxis.set_major_formatter(
-            FuncFormatter(lambda v, _: f"{v:,.0f}x" if v >= 1 else f"{v:g}x")
+            FuncFormatter(lambda v, _: f"{v:,.0f}x" if v >= 1 or v == 0 else f"{v:g}x")
         )
-        ax.set_xlim(
-            right=max(p.n for t in ("nvidia-fp64", "nvidia-fp32") for p in speedups(rows, t)) + 2.2
-        )
-        ax.margins(x=0.04, y=0.1)
+        ns = [p.n for p in all_pts]
+        span = max(ns) - min(ns)
+        ax.set_xlim(min(ns) - max(0.2, 0.04 * span), max(ns) + max(0.8, 0.25 * span))
+        ax.xaxis.set_major_locator(MaxNLocator(integer=True))
         _end_labels(ax, labels)
         ax.text(
             0.0,

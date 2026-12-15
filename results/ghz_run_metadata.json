@@ -1,0 +1,55 @@
+{
+  "timestamp_utc": "2026-12-15T18:05:03+00:00",
+  "git_sha": "4ce59896b579-dirty",
+  "argv": [
+    "/content/gpu-quantum-sim/src/gpu_quantum_sim/ghz_benchmark.py",
+    "--out",
+    "results",
+    "--time-budget-s",
+    "1800"
+  ],
+  "packages": {
+    "cudaq": "0.17.0",
+    "cuda-quantum-cu13": "0.17.0",
+    "custatevec-cu13": "1.15.1",
+    "numpy": "2.4.6",
+    "scipy": "1.18.1",
+    "pyscf": "2.15.1",
+    "openfermion": "1.8.1",
+    "openfermionpyscf": "0.5",
+    "matplotlib": "3.11.2"
+  },
+  "hardware": {
+    "has_gpu": true,
+    "gpus": [
+      {
+        "name": "Tesla T4",
+        "driver": "580.82.07",
+        "vram_total_gb": 15.0,
+        "vram_free_gb": 14.561
+      }
+    ],
+    "cpu_model": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+    "cpu_count_logical": 2,
+    "ram_total_gb": 12.671,
+    "ram_free_gb": 11.084,
+    "python": "3.13.18",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39"
+  },
+  "experiment": "ghz_benchmark",
+  "args": {
+    "min_qubits": "20",
+    "max_qubits": "30",
+    "cpu_max_qubits": "26",
+    "step": "1",
+    "runs": "10",
+    "warmup": "1",
+    "shots": "1000",
+    "time_budget_s": "1800.0",
+    "targets": "['qpp-cpu', 'nvidia-fp64', 'nvidia-fp32']",
+    "out": "results",
+    "quick": "False",
+    "no_plots": "False",
+    "in_process": "False"
+  }
+}
