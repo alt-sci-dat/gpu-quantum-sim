@@ -1,0 +1,13 @@
+# Runtime dependencies, pinned exactly (ADR-1, ADR-10).
+# Verified on 2026-12-15: CPU spike (Python 3.13) and Colab T4 smoke test (Python 3.13.18).
+# Changes only through one reviewed pull request that reruns the full tests (ADR-10).
+cudaq==0.17.0
+pyscf==2.15.1
+openfermion==1.8.1
+openfermionpyscf==0.5
+numpy==2.5.5
+scipy==1.18.1
+matplotlib==3.11.2
+psutil==7.2.2
+# openfermionpyscf would otherwise pull pandas 3.x, which breaks Colab's own google-colab package.
+pandas<2.4
