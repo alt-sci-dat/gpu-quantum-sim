@@ -63,9 +63,11 @@ mypy_path = "src"
 
 [[tool.mypy.overrides]]
 # CUDA-Q kernels use DSL built-ins (h, x, mz) that only exist inside the kernel compiler.
-module = ["gpu_quantum_sim.ghz.kernel"]
+module = ["gpu_quantum_sim.ghz.kernel", "gpu_quantum_sim.vqe.ansatz"]
 disable_error_code = ["name-defined", "untyped-decorator"]
 
 [[tool.mypy.overrides]]
-module = ["cudaq", "cudaq.*", "psutil", "pyscf.*", "openfermion.*", "openfermionpyscf.*", "scipy.*"]
+module = ["cudaq", "cudaq.*", "psutil", "pyscf.*", "openfermion", "openfermion.*", "openfermionpyscf", "openfermionpyscf.*", "scipy.*"]
 ignore_missing_imports = true
+# OpenFermion ships partial type hints; treat these libraries as untyped (Any).
+follow_imports = "skip"
