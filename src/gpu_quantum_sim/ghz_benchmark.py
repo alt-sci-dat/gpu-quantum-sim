@@ -174,7 +174,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             f"HEADLINE: {h.speedup:.1f}x GPU fp64 over qpp-cpu at n={h.n}"
             f" (CPU {h.cpu_s:.4g}s vs GPU {h.gpu_s:.4g}s)"
         )
-    else:
+    elif len(args.targets) > 1:  # one target alone (as in a child process) never has one
         print("HEADLINE: none (needs qpp-cpu and nvidia-fp64 rows at the same n)")
     return 0
 
