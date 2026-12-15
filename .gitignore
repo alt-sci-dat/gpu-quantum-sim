@@ -20,3 +20,6 @@ venv/
 # Scratch output from quick runs (published results live in results/ and are committed)
 results/_scratch/
 .DS_Store
+
+# PySCF / OpenFermion molecule cache (written by cudaq.chemistry)
+*.hdf5
