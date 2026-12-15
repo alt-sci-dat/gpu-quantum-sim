@@ -65,9 +65,18 @@ def _floored(errs: Sequence[float]) -> tuple[list[float], int]:
     return [max(e, ERROR_FLOOR_MHA) for e in errs], n_zero
 
 
-def _band(ax: Axes) -> None:
-    ax.axhspan(ERROR_FLOOR_MHA / 10, CHEMICAL_ACCURACY_MHA, color=BAND_COLOR, zorder=0, lw=0)
+def _band(ax: Axes, annotate: bool = True) -> None:
+    ax.axhspan(
+        ERROR_FLOOR_MHA / 10,
+        CHEMICAL_ACCURACY_MHA,
+        color=BAND_COLOR,
+        zorder=0,
+        lw=0,
+        label="chemical accuracy (< 1.6 mHa)",
+    )
     ax.axhline(CHEMICAL_ACCURACY_MHA, color="#4f7f3f", lw=0.8, ls="--", zorder=1)
+    if not annotate:
+        return
     ax.text(
         0.99,
         CHEMICAL_ACCURACY_MHA * 0.55,

@@ -51,11 +51,14 @@ def sweep(
     backend: Backend = "cudaq",
     allow_fp32: bool = False,
     log: Callable[[str], None] = print,
+    warm_start: bool = True,
+    retry: bool = True,
 ) -> tuple[list[dict[str, Any]], dict[float, VQEResult]]:
     """Run VQE at each bond length, warm-starting from the previous optimum.
 
     Returns the CSV rows and the full ``VQEResult`` per bond length (for
-    convergence plots).
+    convergence plots). The T2.5 precision study turns ``warm_start`` and
+    ``retry`` off, so each point measures one cold optimisation as it is.
     """
     rows: list[dict[str, Any]] = []
     results: dict[float, VQEResult] = {}
@@ -65,7 +68,7 @@ def sweep(
         system = build_h2(r, backend)
         res = run_vqe(system.hamiltonian, warm, method, allow_fp32=allow_fp32)
         retried = False
-        if abs(res.energy - system.e_fci) * 1e3 >= CHEMICAL_ACCURACY_MHA:
+        if retry and abs(res.energy - system.e_fci) * 1e3 >= CHEMICAL_ACCURACY_MHA:
             retried = True
             for start in _retry_starts(n_parameters()):
                 alt = run_vqe(system.hamiltonian, start, method, allow_fp32=allow_fp32)
@@ -88,7 +91,7 @@ def sweep(
             }
         )
         results[r] = res
-        warm = res.thetas
+        warm = res.thetas if warm_start else None
         log(
             f"R={r:.2f} A  E_vqe={res.energy:.8f}  E_fci={system.e_fci:.8f}"
             f"  |err|={err:.2e} mHa  evals={res.n_evals}{'  (retried)' if retried else ''}"
@@ -109,8 +112,7 @@ def can_fit_equilibrium(rows: Sequence[dict[str, Any]]) -> bool:
     """A parabola fit is meaningful only on a fine grid (spacing <= 0.1 angstrom)."""
     rs = sorted(float(r["R"]) for r in rows)
     return (
-        len(rs) >= 3
-        and max(b - a for a, b in itertools.pairwise(rs)) <= MAX_FIT_SPACING_A + 1e-9
+        len(rs) >= 3 and max(b - a for a, b in itertools.pairwise(rs)) <= MAX_FIT_SPACING_A + 1e-9
     )
 
 

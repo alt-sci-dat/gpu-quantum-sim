@@ -89,11 +89,19 @@ def git_sha(cwd: str | os.PathLike[str] | None = None) -> str:
     try:
         sha = subprocess.run(
             ["git", "rev-parse", "--short=12", "HEAD"],
-            capture_output=True, text=True, timeout=10, check=True, cwd=cwd,
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=True,
+            cwd=cwd,
         ).stdout.strip()
         dirty = subprocess.run(
             ["git", "status", "--porcelain"],
-            capture_output=True, text=True, timeout=10, check=True, cwd=cwd,
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=True,
+            cwd=cwd,
         ).stdout.strip()
     except (OSError, subprocess.SubprocessError):
         return "unknown"
