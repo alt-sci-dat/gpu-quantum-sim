@@ -14,6 +14,7 @@ PySCF calculation on one hydrogen atom (exact for one electron).
 
 from __future__ import annotations
 
+import contextlib
 import functools
 import tempfile
 from dataclasses import dataclass
@@ -70,7 +71,10 @@ def qubit_operator_to_spin(qop: Any) -> Any:
 def _build_cudaq(r: float) -> H2System:
     import cudaq
 
-    h, data = cudaq.chemistry.create_molecular_hamiltonian(geometry(r), BASIS, 1, 0)
+    # cudaq.chemistry writes a PySCF/OpenFermion .hdf5 cache into the working
+    # directory; build in a temporary one so runs leave no files behind.
+    with tempfile.TemporaryDirectory() as tmp, contextlib.chdir(tmp):
+        h, data = cudaq.chemistry.create_molecular_hamiltonian(geometry(r), BASIS, 1, 0)
     return H2System(
         r, h, cudaq_compat.term_count(h), float(data.fci_energy), float(data.hf_energy), "cudaq"
     )

@@ -16,7 +16,7 @@ from gpu_quantum_sim.precision_study import FIELDS as PREC_FIELDS
 from gpu_quantum_sim.vqe.sweep import FIELDS as PES_FIELDS
 
 REPO = Path(__file__).resolve().parents[1]
-TEMPLATE = (REPO / "README.template.md").read_text(encoding="utf-8")
+TEMPLATE = (REPO / "docs" / "README.template.md").read_text(encoding="utf-8")
 
 
 def _ghz_row(
@@ -166,7 +166,7 @@ def test_committed_readme_is_current() -> None:
                 "--results",
                 str(REPO / "results"),
                 "--template",
-                str(REPO / "README.template.md"),
+                str(REPO / "docs" / "README.template.md"),
                 "--out",
                 str(REPO / "README.md"),
                 "--check",

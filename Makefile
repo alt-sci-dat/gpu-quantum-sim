@@ -6,7 +6,7 @@
 #   make quick     every experiment, reduced, in about a minute on CPU
 #   make all       checks + full experiments + plots   (GPU: the Colab notebook)
 #   make plots     rebuild every plot from the CSVs, no experiments rerun
-#   make readme    rebuild README.md from README.template.md and results/
+#   make readme    rebuild README.md from docs/README.template.md and results/
 PY ?= python
 RESULTS ?= results
 GHZ_ARGS ?=

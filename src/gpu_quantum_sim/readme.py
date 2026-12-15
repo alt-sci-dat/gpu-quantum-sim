@@ -1,4 +1,4 @@
-"""Build README.md from README.template.md and the files in results/ (ADR-6).
+"""Build README.md from docs/README.template.md and the files in results/ (ADR-6).
 
 No number in the README is typed by hand: each comes from a CSV or a run's
 metadata JSON. ``tests/test_readme.py`` regenerates the README and fails if
@@ -226,9 +226,9 @@ def build_values(facts: Facts) -> dict[str, str]:
         lines = [f"| {p} | {m} | {fmt_mha(w)} | {b} of {t} |" for p, m, w, b, t in prec]
         precision_text = (
             "A 2026 preprint reports fp32 VQE with L-BFGS-B stalling near 3 mHa, above chemical"
-            " accuracy, at one geometry ([Anurag K. S. V. 2026](https://doi.org/10.48550/arXiv.2611.18676),"
-            " preprint). This study runs all four combinations of precision and optimiser on the"
-            " GPU, one cold optimisation per bond length with no retries:\n\n"
+            " accuracy, at one geometry [3]. This study runs all four combinations of"
+            " precision and optimiser on the GPU, one cold optimisation per bond length"
+            " with no retries:\n\n"
             "| Precision | Optimiser | Worst error | Points outside chemical accuracy |\n"
             "| --- | --- | --- | --- |\n" + "\n".join(lines) + "\n\n"
             "Published chemistry results above use fp64 only (ADR-8)."
@@ -252,18 +252,6 @@ def build_values(facts: Facts) -> dict[str, str]:
     else:
         hardware_text = NOT_MEASURED
 
-    # Résumé bullet
-    if head is not None and worst is not None:
-        resume = (
-            f"Built a reproducible GPU quantum-simulation benchmark with NVIDIA CUDA-Q/cuStateVec:"
-            f" statevectors up to {gpu_max} qubits on a free T4, {fmt_speedup(head.speedup)}{TIMES}"
-            f" faster than CUDA-Q's CPU simulator at equal (fp64) precision; a UCCSD VQE"
-            f" reproduces the H₂ potential energy curve within {fmt_mha(worst)} of FCI"
-            " (chemical accuracy: 1.6 mHa), with CI, typed tests and a generated README."
-        )
-    else:
-        resume = f"(filled in from the results once the GPU run exists: {NOT_MEASURED})"
-
     return {
         "summary": " ".join(parts) or NOT_MEASURED,
         "results_table": "\n".join(table) or f"| Results | {NOT_MEASURED} |",
@@ -272,7 +260,6 @@ def build_values(facts: Facts) -> dict[str, str]:
         "precision_text": precision_text,
         "hardware_text": hardware_text,
         "n_terms": facts.pes[0]["n_terms"] if facts.pes else "15",
-        "resume_bullet": resume,
     }
 
 
@@ -286,7 +273,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     p.add_argument("--results", type=Path, default=Path("results"))
-    p.add_argument("--template", type=Path, default=Path("README.template.md"))
+    p.add_argument("--template", type=Path, default=Path("docs/README.template.md"))
     p.add_argument("--out", type=Path, default=Path("README.md"))
     p.add_argument("--check", action="store_true", help="exit 1 if --out is not up to date")
     args = p.parse_args(argv)
