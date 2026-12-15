@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import itertools
 from pathlib import Path
 
 import pytest
@@ -116,3 +117,65 @@ def test_three_series_on_gpu(tmp_path: Path) -> None:
     assert main(["--quick", "--out", str(tmp_path), "--no-plots"]) == 0
     targets = {(r["target"], r["precision"]) for r in read_csv(tmp_path / "ghz_benchmark.csv")}
     assert targets == {("qpp-cpu", "fp64"), ("nvidia-fp64", "fp64"), ("nvidia-fp32", "fp32")}
+
+
+def _args(*extra: str) -> object:
+    from gpu_quantum_sim import ghz_benchmark as gb
+
+    return gb.apply_quick(gb.build_parser().parse_args(["--quick", *extra]))
+
+
+def test_child_argv_carries_the_run_settings(tmp_path: Path) -> None:
+    from gpu_quantum_sim import ghz_benchmark as gb
+
+    args = gb.apply_quick(gb.build_parser().parse_args(["--time-budget-s", "77", "--runs", "8"]))
+    cmd = gb.child_argv(args, "nvidia-fp32", tmp_path)  # type: ignore[arg-type]
+    assert cmd[1:3] == ["-m", "gpu_quantum_sim.ghz_benchmark"]
+    assert {"--in-process", "--no-plots"} <= set(cmd)
+    pairs = dict(itertools.pairwise(cmd))
+    assert pairs["--targets"] == "nvidia-fp32"
+    assert pairs["--time-budget-s"] == "77.0"
+    assert pairs["--max-qubits"] == "30" and pairs["--runs"] == "8"
+    assert "--quick" not in cmd  # the child gets explicit values, not the preset
+
+
+def test_run_isolated_merges_children_in_target_order(tmp_path: Path) -> None:
+    from gpu_quantum_sim import ghz_benchmark as gb
+    from gpu_quantum_sim.common.io import write_csv
+
+    seen: list[str] = []
+
+    def fake_run(cmd: list[str]) -> object:
+        key, out = cmd[cmd.index("--targets") + 1], Path(cmd[cmd.index("--out") + 1])
+        seen.append(key)
+        row = dict.fromkeys(harness.FIELDS, "")
+        row.update(target=key, n=10, status="ok")
+        write_csv(out / "ghz_benchmark.csv", [row], harness.FIELDS)
+        return type("Done", (), {"returncode": 0})()
+
+    args = _args("--targets", "qpp-cpu", "nvidia-fp64", "nvidia-fp32")
+    rows = gb.run_isolated(args, tmp_path, run=fake_run)  # type: ignore[arg-type]
+    assert seen == ["qpp-cpu", "nvidia-fp64", "nvidia-fp32"]
+    assert rows is not None and [r["target"] for r in rows] == seen
+
+
+def test_run_isolated_stops_when_a_child_fails(tmp_path: Path) -> None:
+    from gpu_quantum_sim import ghz_benchmark as gb
+
+    def failing(cmd: list[str]) -> object:
+        return type("Done", (), {"returncode": 1})()
+
+    rows = gb.run_isolated(_args(), tmp_path, run=failing)  # type: ignore[arg-type]
+    assert rows is None
+
+
+def test_quick_run_in_child_processes_end_to_end(tmp_path: Path) -> None:
+    """Real child processes: CPU rows come back; a GPU target with no GPU adds none."""
+    from gpu_quantum_sim import ghz_benchmark as gb
+
+    code = gb.main(["--quick", "--no-plots", "--out", str(tmp_path),
+                    "--targets", "qpp-cpu", "nvidia-fp64"])  # fmt: skip
+    assert code == 0
+    rows = read_csv(tmp_path / "ghz_benchmark.csv")
+    assert {r["target"] for r in rows} >= {"qpp-cpu"}
+    assert all(r["status"] == "ok" for r in rows if r["target"] == "qpp-cpu")
