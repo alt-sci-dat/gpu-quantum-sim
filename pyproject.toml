@@ -52,13 +52,19 @@ select = ["E", "F", "W", "I", "B", "UP", "N", "S", "RUF"]
 ignore = ["S603", "S607"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101"]
+# S311: tests use random.Random for simulation, never for security.
+"tests/**" = ["S101", "S311"]
 
 [tool.mypy]
 python_version = "3.12"
 strict = true
 warn_unused_ignores = true
 mypy_path = "src"
+
+[[tool.mypy.overrides]]
+# CUDA-Q kernels use DSL built-ins (h, x, mz) that only exist inside the kernel compiler.
+module = ["gpu_quantum_sim.ghz.kernel"]
+disable_error_code = ["name-defined", "untyped-decorator"]
 
 [[tool.mypy.overrides]]
 module = ["cudaq", "cudaq.*", "psutil", "pyscf.*", "openfermion.*", "openfermionpyscf.*", "scipy.*"]
