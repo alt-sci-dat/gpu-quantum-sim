@@ -1,7 +1,18 @@
-# Phase 0 targets. ghz, vqe, plots, readme and all arrive with Phases 1-5.
+# One command per job. `make all` reproduces every published result and plot
+# (GPU parts skip cleanly on a machine without one, ADR-7).
+#
+#   make install   pinned dependencies + this package
+#   make test      fast tests (~10 s); `make test-slow` adds the full sweeps
+#   make quick     every experiment, reduced, in about a minute on CPU
+#   make all       checks + full experiments + plots   (GPU: the Colab notebook)
+#   make plots     rebuild every plot from the CSVs, no experiments rerun
 PY ?= python
+RESULTS ?= results
+GHZ_ARGS ?=
+VQE_ARGS ?=
 
-.PHONY: install test test-gpu lint typecheck check hardware clean
+.PHONY: install test test-slow test-gpu lint typecheck check quick ghz vqe precision \
+	plots all hardware clean
 
 install:
 	$(PY) -m pip install -r requirements-dev.txt
@@ -9,6 +20,9 @@ install:
 
 test:
 	$(PY) -m pytest -m "not slow"
+
+test-slow:
+	$(PY) -m pytest -m slow
 
 test-gpu:
 	$(PY) -m pytest -m gpu
@@ -20,6 +34,25 @@ typecheck:
 	mypy src
 
 check: lint typecheck test
+
+quick:
+	$(PY) -m gpu_quantum_sim.ghz_benchmark --quick
+	$(PY) -m gpu_quantum_sim.h2_vqe --quick
+	$(PY) -m gpu_quantum_sim.precision_study --quick
+
+ghz:
+	$(PY) -m gpu_quantum_sim.ghz_benchmark --out $(RESULTS) $(GHZ_ARGS)
+
+vqe:
+	$(PY) -m gpu_quantum_sim.h2_vqe --out $(RESULTS) $(VQE_ARGS)
+
+precision:
+	$(PY) -m gpu_quantum_sim.precision_study --out $(RESULTS)
+
+plots:
+	$(PY) -m gpu_quantum_sim.replot --results $(RESULTS)
+
+all: check ghz vqe precision plots
 
 hardware:
 	$(PY) -m gpu_quantum_sim.common.hardware
