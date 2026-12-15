@@ -89,6 +89,12 @@ def test_full_sweep_within_chemical_accuracy() -> None:
     assert e_fit == pytest.approx(-1.1373, abs=2e-4)
 
 
+def test_coarse_grid_is_not_fitted() -> None:
+    rows = [{"R": r, "E_vqe": 2.0 * (r - 0.737) ** 2 - 1.0} for r in (0.30, 0.85, 1.40, 1.95)]
+    assert not sw.can_fit_equilibrium(rows)
+    assert sw.fitted_equilibrium(rows) == (0.85, rows[1]["E_vqe"])
+
+
 def test_fitted_equilibrium_recovers_parabola_vertex() -> None:
     rows = [{"R": r, "E_vqe": 2.0 * (r - 0.737) ** 2 - 1.0} for r in (0.65, 0.70, 0.75, 0.80)]
     r_fit, e_fit = sw.fitted_equilibrium(rows)

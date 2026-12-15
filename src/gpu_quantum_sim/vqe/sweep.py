@@ -8,6 +8,7 @@ retried from zeros (Hartree-Fock) and from +/- pi/4 and the best result kept.
 
 from __future__ import annotations
 
+import itertools
 import math
 import time
 from collections.abc import Callable, Sequence
@@ -101,17 +102,30 @@ def equilibrium(rows: Sequence[dict[str, Any]]) -> tuple[float, float]:
     return float(best["R"]), float(best["E_vqe"])
 
 
+MAX_FIT_SPACING_A = 0.1
+
+
+def can_fit_equilibrium(rows: Sequence[dict[str, Any]]) -> bool:
+    """A parabola fit is meaningful only on a fine grid (spacing <= 0.1 angstrom)."""
+    rs = sorted(float(r["R"]) for r in rows)
+    return (
+        len(rs) >= 3
+        and max(b - a for a, b in itertools.pairwise(rs)) <= MAX_FIT_SPACING_A + 1e-9
+    )
+
+
 def fitted_equilibrium(rows: Sequence[dict[str, Any]]) -> tuple[float, float]:
     """(R, E) at the vertex of a parabola through the grid minimum and its two neighbours.
 
     The 0.05 angstrom grid need not contain the true minimum (0.735 is not a
     grid point), so this interpolates it. Falls back to the grid minimum when
-    the minimum sits at either end of the grid.
+    the minimum sits at either end of the grid, or when the grid is too
+    coarse for a parabola to mean anything (see ``can_fit_equilibrium``).
     """
     rs = [float(r["R"]) for r in rows]
     es = [float(r["E_vqe"]) for r in rows]
     i = min(range(len(es)), key=es.__getitem__)
-    if i == 0 or i == len(es) - 1:
+    if i == 0 or i == len(es) - 1 or not can_fit_equilibrium(rows):
         return rs[i], es[i]
     a, b, c = np.polyfit(rs[i - 1 : i + 2], es[i - 1 : i + 2], 2)
     if a <= 0:

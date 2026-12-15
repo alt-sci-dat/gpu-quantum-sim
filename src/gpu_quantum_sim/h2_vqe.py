@@ -24,6 +24,7 @@ from gpu_quantum_sim.vqe.sweep import (
     CHEMICAL_ACCURACY_MHA,
     FIELDS,
     bond_grid,
+    can_fit_equilibrium,
     equilibrium,
     fitted_equilibrium,
     sweep,
@@ -107,16 +108,22 @@ def main(argv: Sequence[str] | None = None) -> int:
     cq.set_target(cq.QPP_CPU)
 
     r_grid, e_grid = equilibrium(rows)
-    r_fit, _ = fitted_equilibrium(rows)
-    at_fit = build_h2(round(r_fit, 4), args.backend)
-    e_fit = run_vqe(at_fit.hamiltonian, None, args.method, allow_fp32=allow_fp32).energy
+    if can_fit_equilibrium(rows):
+        r_fit, _ = fitted_equilibrium(rows)
+        at_fit = build_h2(round(r_fit, 4), args.backend)
+        e_fit = run_vqe(at_fit.hamiltonian, None, args.method, allow_fp32=allow_fp32).energy
+        print(
+            f"RESULT: equilibrium R = {r_fit:.3f} A (parabola through the 3 lowest grid points);"
+            f" VQE energy there {e_fit:.6f} Ha vs FCI {at_fit.e_fci:.6f} Ha;"
+            f" lowest grid point R = {r_grid:.2f} A, E = {e_grid:.6f} Ha"
+        )
+    else:
+        print(
+            f"RESULT: lowest grid point R = {r_grid:.2f} A, E = {e_grid:.6f} Ha"
+            " (grid too coarse to fit an equilibrium; use step <= 0.1 A)"
+        )
     worst = max(float(r["abs_error_mHa"]) for r in rows)
     ok = worst < CHEMICAL_ACCURACY_MHA
-    print(
-        f"RESULT: equilibrium R = {r_fit:.3f} A (parabola through the 3 lowest grid points);"
-        f" VQE energy there {e_fit:.6f} Ha vs FCI {at_fit.e_fci:.6f} Ha;"
-        f" lowest grid point R = {r_grid:.2f} A, E = {e_grid:.6f} Ha"
-    )
     print(
         f"RESULT: max |E_vqe - E_fci| = {worst:.3g} mHa over {len(rows)} points ->"
         f" {'within' if ok else 'OUTSIDE'} chemical accuracy"
