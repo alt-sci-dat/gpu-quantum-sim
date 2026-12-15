@@ -6,13 +6,14 @@
 #   make quick     every experiment, reduced, in about a minute on CPU
 #   make all       checks + full experiments + plots   (GPU: the Colab notebook)
 #   make plots     rebuild every plot from the CSVs, no experiments rerun
+#   make readme    rebuild README.md from README.template.md and results/
 PY ?= python
 RESULTS ?= results
 GHZ_ARGS ?=
 VQE_ARGS ?=
 
 .PHONY: install test test-slow test-gpu lint typecheck check quick ghz vqe precision \
-	plots all hardware clean
+	plots readme all hardware clean
 
 install:
 	$(PY) -m pip install -r requirements-dev.txt
@@ -52,7 +53,10 @@ precision:
 plots:
 	$(PY) -m gpu_quantum_sim.replot --results $(RESULTS)
 
-all: check ghz vqe precision plots
+readme:
+	$(PY) -m gpu_quantum_sim.readme --results $(RESULTS)
+
+all: check ghz vqe precision plots readme
 
 hardware:
 	$(PY) -m gpu_quantum_sim.common.hardware

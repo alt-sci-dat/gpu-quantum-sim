@@ -54,6 +54,9 @@ ignore = ["S603", "S607"]
 [tool.ruff.lint.per-file-ignores]
 # S311: tests use random.Random for simulation, never for security.
 "tests/**" = ["S101", "S311"]
+# The README generator and its test write typography on purpose (multiplication sign, en dash).
+"src/gpu_quantum_sim/readme.py" = ["RUF001"]
+"tests/test_readme.py" = ["S101", "S311", "RUF001"]
 
 [tool.mypy]
 python_version = "3.12"

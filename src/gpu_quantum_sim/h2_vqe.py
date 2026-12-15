@@ -87,6 +87,30 @@ def main(argv: Sequence[str] | None = None) -> int:
         allow_fp32=allow_fp32,
     )
     pes_csv = write_csv(out / "h2_pes.csv", rows, FIELDS)
+    # Equilibrium (computed while the run's target is still active).
+    r_grid, e_grid = equilibrium(rows)
+    eq_meta: dict[str, float | None] = {
+        "R_grid_A": r_grid,
+        "E_grid_Ha": e_grid,
+        "R_fit_A": None,
+        "E_vqe_at_fit_Ha": None,
+        "E_fci_at_fit_Ha": None,
+    }
+    if can_fit_equilibrium(rows):
+        r_fit, _ = fitted_equilibrium(rows)
+        at_fit = build_h2(round(r_fit, 4), args.backend)
+        e_fit = run_vqe(at_fit.hamiltonian, None, args.method, allow_fp32=allow_fp32).energy
+        eq_meta.update(R_fit_A=round(r_fit, 4), E_vqe_at_fit_Ha=e_fit, E_fci_at_fit_Ha=at_fit.e_fci)
+        print(
+            f"RESULT: equilibrium R = {r_fit:.3f} A (parabola through the 3 lowest grid points);"
+            f" VQE energy there {e_fit:.6f} Ha vs FCI {at_fit.e_fci:.6f} Ha;"
+            f" lowest grid point R = {r_grid:.2f} A, E = {e_grid:.6f} Ha"
+        )
+    else:
+        print(
+            f"RESULT: lowest grid point R = {r_grid:.2f} A, E = {e_grid:.6f} Ha"
+            " (grid too coarse to fit an equilibrium; use step <= 0.1 A)"
+        )
     limit = dissociation_limit()
     write_metadata(
         out / "h2_run_metadata.json",
@@ -95,6 +119,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             "target": TARGETS[args.target].label,
             "precision": cq.current_precision(),
             "dissociation_limit_Ha": limit,
+            "equilibrium": eq_meta,
+            "convergence": {
+                "R_A": CONVERGENCE_R,
+                "n_evals": conv.n_evals,
+                "abs_error_mHa": abs(conv.energy - eq.e_fci) * 1e3,
+            },
             "args": {k: str(v) for k, v in vars(args).items()},
         },
     )
@@ -107,21 +137,6 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"wrote {path}")
     cq.set_target(cq.QPP_CPU)
 
-    r_grid, e_grid = equilibrium(rows)
-    if can_fit_equilibrium(rows):
-        r_fit, _ = fitted_equilibrium(rows)
-        at_fit = build_h2(round(r_fit, 4), args.backend)
-        e_fit = run_vqe(at_fit.hamiltonian, None, args.method, allow_fp32=allow_fp32).energy
-        print(
-            f"RESULT: equilibrium R = {r_fit:.3f} A (parabola through the 3 lowest grid points);"
-            f" VQE energy there {e_fit:.6f} Ha vs FCI {at_fit.e_fci:.6f} Ha;"
-            f" lowest grid point R = {r_grid:.2f} A, E = {e_grid:.6f} Ha"
-        )
-    else:
-        print(
-            f"RESULT: lowest grid point R = {r_grid:.2f} A, E = {e_grid:.6f} Ha"
-            " (grid too coarse to fit an equilibrium; use step <= 0.1 A)"
-        )
     worst = max(float(r["abs_error_mHa"]) for r in rows)
     ok = worst < CHEMICAL_ACCURACY_MHA
     print(
