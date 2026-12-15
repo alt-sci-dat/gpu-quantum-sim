@@ -1,0 +1,65 @@
+[build-system]
+requires = ["setuptools>=75", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gpu-quantum-sim"
+version = "0.1.0"
+description = "GPU-accelerated statevector benchmarks and H2 VQE with NVIDIA CUDA-Q, fully reproducible on a free Colab T4."
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Hemanth Palagani" }]
+# Python >= 3.12: cudaq 0.17.0 needs >= 3.11 and numpy 2.5.x needs >= 3.12 (ADR-1).
+requires-python = ">=3.12"
+dependencies = [
+    "cudaq==0.17.0",
+    "numpy",
+    "scipy",
+    "matplotlib",
+    "psutil",
+    "pyscf",
+    "openfermion",
+    "openfermionpyscf",
+]
+
+[project.urls]
+Repository = "https://github.com/alt-sci-dat/gpu-quantum-sim"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+    "gpu: needs an NVIDIA GPU with the CUDA-Q nvidia target (skipped otherwise)",
+    "slow: takes more than a few seconds (run in CI and make all, not make test)",
+]
+filterwarnings = [
+    # CUDA-Q 0.17 announces a future change to sample/observe; ADR-1's adapter is where we absorb it.
+    "ignore:The CUDA-Q `sample` and `observe` algorithmic primitives will change:FutureWarning",
+    "ignore:cudaq-logical is in preview:UserWarning",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "S", "RUF"]
+# S101: assert is how pytest works. S603/S607: subprocess calls use fixed argument lists, no shell.
+ignore = ["S603", "S607"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unused_ignores = true
+mypy_path = "src"
+
+[[tool.mypy.overrides]]
+module = ["cudaq", "cudaq.*", "psutil", "pyscf.*", "openfermion.*", "openfermionpyscf.*", "scipy.*"]
+ignore_missing_imports = true
