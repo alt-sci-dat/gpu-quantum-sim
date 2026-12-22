@@ -13,4 +13,4 @@ psutil==7.2.2
 # pandas: openfermion -> cirq-core needs >= 2.3; < 2.4 keeps clear of pandas 3, which breaks
 # Colab's google-colab package. google-colab pins exactly 2.2.3, so pip prints one unavoidable
 # warning on Colab; nothing in this project uses google-colab's pandas code.
-pandas>=2.3,<2.4
+pandas>=2.3.3,<2.4
